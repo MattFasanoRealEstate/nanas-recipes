@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Nana's Recipes</title>
+<meta name="description" content="A family recipe collection — handwritten cards, kept and shared.">
+<style>
+  :root {
+    --bg: #fbf6ec; --card: #fffdf8; --ink: #3a2e21; --muted: #8a7a63;
+    --line: #e8ddc8; --accent: #b5651d; --accent-soft: #f2e4d0;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; }
+  body {
+    background: var(--bg); color: var(--ink);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    line-height: 1.55; -webkit-font-smoothing: antialiased;
+  }
+  header { text-align: center; padding: 2.2rem 1rem .4rem; }
+  header h1 { font-family: Georgia, serif; font-size: clamp(2rem, 6vw, 3rem); margin: 0; font-weight: 500; letter-spacing: .5px; }
+  header p { color: var(--muted); margin: .4rem 0 0; font-size: .95rem; }
+  nav { display: flex; justify-content: center; gap: .4rem; padding: 1rem 0 0; border-bottom: 1px solid var(--line); }
+  nav button {
+    background: none; border: none; border-bottom: 2px solid transparent; color: var(--muted);
+    font-size: 1rem; padding: .5rem .9rem .7rem; cursor: pointer; font-family: inherit;
+  }
+  nav button.on { color: var(--accent); border-bottom-color: var(--accent); font-weight: 600; }
+  .badge { display: inline-block; min-width: 1.2rem; padding: 0 .3rem; margin-left: .25rem; font-size: .7rem;
+    background: var(--accent); color: #fff; border-radius: 999px; line-height: 1.2rem; text-align: center; }
+  .wrap { max-width: 1040px; margin: 0 auto; padding: 0 1rem 4rem; }
+  .controls { position: sticky; top: 0; background: var(--bg); padding: 1rem 0 .8rem; z-index: 5; }
+  #search { width: 100%; padding: .8rem 1rem; font-size: 1rem; border: 1px solid var(--line);
+    border-radius: 12px; background: var(--card); color: var(--ink); outline: none; }
+  #search:focus { border-color: var(--accent); }
+  .count { color: var(--muted); font-size: .82rem; margin: .3rem 0 1rem; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 1rem; }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: 14px; overflow: hidden;
+    cursor: pointer; text-align: left; padding: 0; transition: transform .12s, box-shadow .12s; display: flex; flex-direction: column; }
+  .card:hover { transform: translateY(-2px); box-shadow: 0 6px 20px rgba(120,90,40,.12); }
+  .thumb { aspect-ratio: 4/3; background: var(--accent-soft); overflow: hidden; }
+  .thumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .thumb .none { width: 100%; height: 100%; display: flex; align-items: center; justify-content: center; font-size: 2.4rem; }
+  .card h3 { font-family: Georgia, serif; font-weight: 500; font-size: 1.05rem; margin: 0; padding: .7rem .85rem .8rem; }
+  .back { background: none; border: none; color: var(--accent); font-size: 1rem; cursor: pointer; padding: 1rem 0 .5rem; }
+  .detail-card { background: var(--card); border: 1px solid var(--line); border-radius: 16px; padding: 1.6rem 1.4rem 2rem; max-width: 720px; margin: 0 auto; }
+  .detail-card h2 { font-family: Georgia, serif; font-weight: 500; font-size: clamp(1.6rem, 5vw, 2.2rem); margin: 0 0 .2rem; }
+  .cat { display: inline-block; font-size: .74rem; text-transform: uppercase; letter-spacing: 1px; color: var(--accent); margin-bottom: 1rem; }
+  .addbtn { display: block; width: 100%; margin: .4rem 0 1rem; padding: .7rem 1rem; font-size: .95rem; cursor: pointer;
+    border-radius: 10px; border: 1px solid var(--accent); background: var(--accent); color: #fff; font-family: inherit; }
+  .addbtn.on { background: var(--card); color: var(--accent); }
+  h4.sec { font-family: Georgia, serif; font-weight: 500; font-size: 1.15rem; margin: 1.6rem 0 .6rem; border-bottom: 1px solid var(--line); padding-bottom: .3rem; }
+  ul.ing { list-style: none; padding: 0; margin: 0; }
+  ul.ing li { padding: .3rem 0 .3rem 1.4rem; position: relative; border-bottom: 1px dashed var(--line); }
+  ul.ing li::before { content: "•"; color: var(--accent); position: absolute; left: .3rem; }
+  ol.steps { padding-left: 1.3rem; margin: 0; }
+  ol.steps li { padding: .35rem 0; }
+  .story { background: var(--accent-soft); border-left: 3px solid var(--accent); border-radius: 0 10px 10px 0;
+    padding: .9rem 1.1rem; margin: 1.4rem 0; font-style: italic; color: #5c4a34; }
+  .story .lbl { display: block; font-style: normal; font-weight: 600; font-size: .74rem; text-transform: uppercase; letter-spacing: 1px; color: var(--accent); margin-bottom: .4rem; }
+  .keepsake { margin-top: 1.8rem; }
+  .keepsake .lbl { font-size: .78rem; text-transform: uppercase; letter-spacing: 1px; color: var(--muted); margin-bottom: .6rem; }
+  .keepsake img { width: 100%; border-radius: 12px; border: 1px solid var(--line); box-shadow: 0 4px 14px rgba(120,90,40,.12); }
+  /* Shopping list */
+  .sl-actions { display: flex; justify-content: space-between; align-items: center; margin: 1.2rem 0; }
+  .sl-clear { background: none; border: 1px solid var(--line); color: var(--muted); border-radius: 8px; padding: .4rem .8rem; cursor: pointer; font-family: inherit; font-size: .85rem; }
+  .sl-group { background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: .9rem 1.1rem 1rem; margin-bottom: 1rem; }
+  .sl-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: .5rem; }
+  .sl-head h3 { font-family: Georgia, serif; font-weight: 500; font-size: 1.1rem; margin: 0; }
+  .sl-head a { color: var(--accent); text-decoration: none; font-size: .8rem; }
+  .sl-head button { background: none; border: none; color: var(--muted); cursor: pointer; font-size: .8rem; }
+  .item { display: flex; align-items: flex-start; gap: .6rem; padding: .35rem 0; cursor: pointer; border-bottom: 1px dashed var(--line); }
+  .item input { margin-top: .3rem; accent-color: var(--accent); width: 1.05rem; height: 1.05rem; }
+  .item.done span { text-decoration: line-through; color: var(--muted); }
+  .empty { text-align: center; color: var(--muted); padding: 3rem 1rem; }
+  footer { text-align: center; color: var(--muted); font-size: .8rem; padding: 2rem 1rem; }
+</style>
+</head>
+<body>
+<header>
+  <h1>Nana's Recipes</h1>
+  <p id="tagline">A family collection, kept just as she wrote it.</p>
+</header>
+<nav>
+  <button id="tab-recipes" class="on" onclick="location.hash=''">Recipes</button>
+  <button id="tab-list" onclick="location.hash='list'">Shopping List<span class="badge" id="badge" style="display:none">0</span></button>
+</nav>
+
+<div class="wrap">
+  <div id="recipes">
+    <div class="controls"><input id="search" type="search" placeholder="Search recipes or ingredients…" autocomplete="off"></div>
+    <p class="count" id="count"></p>
+    <div class="grid" id="grid"></div>
+    <div class="empty" id="empty" style="display:none">No recipes match your search.</div>
+  </div>
+  <div id="detail" style="display:none"></div>
+  <div id="shopping" style="display:none"></div>
+</div>
+
+<footer>Made with love for the family · Nana's Recipes</footer>
+
+<script>
+let RECIPES = [], BY_ID = {};
+const LS_KEY = 'nanas-list-v1';
+let LIST = load();
+function load() { try { return JSON.parse(localStorage.getItem(LS_KEY)) || { recipes: {}, checked: {} }; } catch { return { recipes: {}, checked: {} }; } }
+function save() { localStorage.setItem(LS_KEY, JSON.stringify(LIST)); updateBadge(); }
+function esc(s) { return (s || '').replace(/[&<>"]/g, (c) => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;' }[c])); }
+
+const el = (id) => document.getElementById(id);
+const searchEl = el('search');
+
+function updateBadge() {
+  const n = Object.keys(LIST.recipes).length;
+  const b = el('badge');
+  b.textContent = n; b.style.display = n ? 'inline-block' : 'none';
+}
+
+function renderGrid() {
+  const q = searchEl.value.trim().toLowerCase();
+  const filtered = RECIPES.filter((r) => !q || r.title.toLowerCase().includes(q) || r.ingredients.some((i) => i.toLowerCase().includes(q)));
+  el('count').textContent = `${filtered.length} recipe${filtered.length === 1 ? '' : 's'}`;
+  el('empty').style.display = filtered.length ? 'none' : 'block';
+  el('grid').innerHTML = filtered.map((r) => `
+    <div class="card" onclick="location.hash='${r.id}'">
+      <div class="thumb">${r.image ? `<img src="${esc(r.image)}" alt="" loading="lazy">` : `<div class="none">🍲</div>`}</div>
+      <h3>${esc(r.title)}</h3>
+    </div>`).join('');
+}
+
+function showDetail(r) {
+  const on = !!LIST.recipes[r.id];
+  el('detail').innerHTML = `
+    <button class="back" onclick="location.hash=''">← All recipes</button>
+    <div class="detail-card">
+      <h2>${esc(r.title)}</h2>
+      ${r.category && r.category !== 'Other' ? `<span class="cat">${esc(r.category)}</span>` : ''}
+      ${r.ingredients.length ? `<button class="addbtn ${on ? 'on' : ''}" onclick="toggleList('${r.id}')">${on ? '✓ On your shopping list' : '＋ Add ingredients to shopping list'}</button>` : ''}
+      ${r.ingredients.length ? `<h4 class="sec">Ingredients</h4><ul class="ing">${r.ingredients.map((i) => `<li>${esc(i)}</li>`).join('')}</ul>` : ''}
+      ${r.steps.length ? `<h4 class="sec">Directions</h4><ol class="steps">${r.steps.map((s) => `<li>${esc(s)}</li>`).join('')}</ol>` : ''}
+      ${r.story ? `<div class="story"><span class="lbl">The story</span>${esc(r.story)}</div>` : ''}
+      ${r.image ? `<div class="keepsake"><div class="lbl">Nana's original card</div><img src="${esc(r.image)}" alt="Original recipe card for ${esc(r.title)}"></div>` : ''}
+    </div>`;
+}
+
+function toggleList(id) {
+  if (LIST.recipes[id]) { delete LIST.recipes[id]; Object.keys(LIST.checked).forEach((k) => { if (k.startsWith(id + '::')) delete LIST.checked[k]; }); }
+  else { LIST.recipes[id] = true; }
+  save();
+  if ((location.hash.slice(1)) === id) showDetail(BY_ID[id]);
+}
+function toggleCheck(id, i, node) { const k = id + '::' + i; if (LIST.checked[k]) delete LIST.checked[k]; else LIST.checked[k] = true; save(); node.closest('.item').classList.toggle('done'); }
+function removeFromList(id) { delete LIST.recipes[id]; Object.keys(LIST.checked).forEach((k) => { if (k.startsWith(id + '::')) delete LIST.checked[k]; }); save(); showShopping(); }
+function clearList() { if (confirm('Clear your whole shopping list?')) { LIST = { recipes: {}, checked: {} }; save(); showShopping(); } }
+
+function showShopping() {
+  const ids = Object.keys(LIST.recipes).filter((id) => BY_ID[id]);
+  if (!ids.length) { el('shopping').innerHTML = `<div class="empty">Your shopping list is empty.<br><br>Open any recipe and tap <strong>＋ Add ingredients to shopping list</strong> to start one. It saves on this device.</div>`; return; }
+  el('shopping').innerHTML = `
+    <div class="sl-actions"><span class="count">${ids.length} recipe${ids.length === 1 ? '' : 's'} on your list</span>
+      <button class="sl-clear" onclick="clearList()">Clear list</button></div>
+    ${ids.map((id) => { const r = BY_ID[id]; return `
+      <div class="sl-group">
+        <div class="sl-head"><h3>${esc(r.title)}</h3>
+          <button onclick="removeFromList('${id}')">Remove</button></div>
+        ${r.ingredients.map((ing, i) => { const done = !!LIST.checked[id + '::' + i];
+          return `<label class="item ${done ? 'done' : ''}"><input type="checkbox" ${done ? 'checked' : ''} onchange="toggleCheck('${id}',${i},this)"><span>${esc(ing)}</span></label>`;
+        }).join('')}
+      </div>`; }).join('')}`;
+}
+
+function setTab(which) {
+  el('tab-recipes').classList.toggle('on', which !== 'list');
+  el('tab-list').classList.toggle('on', which === 'list');
+  el('recipes').style.display = which === 'recipes' ? 'block' : 'none';
+  el('detail').style.display = which === 'detail' ? 'block' : 'none';
+  el('shopping').style.display = which === 'list' ? 'block' : 'none';
+}
+
+function route() {
+  const h = location.hash.slice(1);
+  window.scrollTo(0, 0);
+  if (h === 'list') { showShopping(); setTab('list'); }
+  else if (h && BY_ID[h]) { showDetail(BY_ID[h]); setTab('detail'); }
+  else { setTab('recipes'); }
+}
+
+searchEl.addEventListener('input', renderGrid);
+window.addEventListener('hashchange', route);
+
+fetch('recipes.json').then((res) => res.json()).then((data) => {
+  RECIPES = data; data.forEach((r) => BY_ID[r.id] = r);
+  el('tagline').textContent = `${data.length} recipes, kept just as she wrote them.`;
+  renderGrid(); updateBadge(); route();
+}).catch(() => { el('grid').innerHTML = '<p class="empty">Could not load recipes.</p>'; });
+</script>
+</body>
+</html>
